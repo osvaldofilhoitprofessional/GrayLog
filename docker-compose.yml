@@ -1,0 +1,46 @@
+#Arquivo yaml para instalação do GrayLog usando Docker.
+
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongo
+    restart: unless-stopped
+    networks:
+      - graylog
+
+  opensearch:
+    image: opensearchproject/opensearch:latest
+    container_name: graylog-opensearch
+    environment:
+      - "discovery.type=single-node"
+      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=14e0abd902172b7e46d2219d4da87fa408e958047fd6fd943ebe99250ed5e4ee"
+    ulimits:
+      memlock: -1
+    restart: unless-stopped
+    networks:
+      - graylog
+
+  graylog:
+    image: graylog/graylog:5.1.5
+    container_name: graylog-server
+    environment:
+      - GRAYLOG_PASSWORD_SECRET=ADoZyYLgExmQXtGeES8GGCyJv58ZIS2ha/Mtuo4A9HM=
+      - GRAYLOG_ROOT_PASSWORD_SHA2=14e0abd902172b7e46d2219d4da87fa408e958047fd6fd943ebe99250ed5e4ee 
+      - GRAYLOG_HTTP_EXTERNAL_URI=http://localhost:9000/
+    depends_on:
+      - mongodb
+      - opensearch
+    ports:
+      - "9000:9000"   # Interface Web
+      - "1514:1514"   # Syslog TCP
+      - "1514:1514/udp"  # Syslog UDP
+      - "12201:12201/udp" # GELF UDP
+    restart: unless-stopped
+    networks:
+      - graylog
+
+networks:
+  graylog:
+    driver: bridge
