@@ -15,7 +15,7 @@ services:
     container_name: graylog-opensearch
     environment:
       - "discovery.type=single-node"
-      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=14e0abd902172b7e46d2219d4da87fa408e958047fd6fd943ebe99250ed5e4ee"
+      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD="
     ulimits:
       memlock: -1
     restart: unless-stopped
@@ -26,8 +26,8 @@ services:
     image: graylog/graylog:5.1.5
     container_name: graylog-server
     environment:
-      - GRAYLOG_PASSWORD_SECRET=ADoZyYLgExmQXtGeES8GGCyJv58ZIS2ha/Mtuo4A9HM=
-      - GRAYLOG_ROOT_PASSWORD_SHA2=14e0abd902172b7e46d2219d4da87fa408e958047fd6fd943ebe99250ed5e4ee 
+      - GRAYLOG_PASSWORD_SECRET=
+      - GRAYLOG_ROOT_PASSWORD_SHA2=
       - GRAYLOG_HTTP_EXTERNAL_URI=http://localhost:9000/
     depends_on:
       - mongodb
